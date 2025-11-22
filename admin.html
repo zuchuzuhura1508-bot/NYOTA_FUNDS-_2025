@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NYOTA FUNDS Admin Panel</title>
+<style>
+  body { font-family: Arial,sans-serif; background:#f0f4f7; padding:20px; margin:0; }
+  h2 { text-align:center; color:#2c3e50; margin-bottom:20px; }
+  button.logout { background:#e74c3c; color:white; border:none; padding:10px 15px; border-radius:8px; cursor:pointer; margin-bottom:15px; }
+  table { width:100%; border-collapse:collapse; }
+  th, td { border:1px solid #ccc; padding:10px; text-align:center; font-size:14px; }
+  th { background:#3498db; color:white; }
+</style>
+</head>
+<body>
+
+<h2>NYOTA FUNDS Admin Panel</h2>
+<button class="logout" onclick="logout()">Logout</button>
+
+<table>
+  <thead>
+    <tr>
+      <th>#</th>
+      <th>Full Name</th>
+      <th>Phone</th>
+      <th>Age</th>
+      <th>Location</th>
+      <th>Purpose</th>
+      <th>Registration Fee</th>
+      <th>Award Amount</th>
+      <th>Transaction ID</th>
+      <th>Sender Name</th>
+      <th>Payment Phone</th>
+      <th>Date/Time</th>
+      <th>Status</th>
+    </tr>
+  </thead>
+  <tbody id="usersTableBody"></tbody>
+</table>
+
+<script type="module">
+import { ref, onValue } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-database.js";
+import { database } from './firebase-config.js';
+
+if(localStorage.getItem('adminLoggedIn') !== 'true'){
+  alert("You must login first!");
+  window.location.href = 'admin-login.html';
+}
+
+function logout(){
+  localStorage.removeItem('adminLoggedIn');
+  window.location.href = 'admin-login.html';
+}
+window.logout = logout;
+
+const tableBody = document.getElementById('usersTableBody');
+const usersRef = ref(database, 'users');
+
+onValue(usersRef, snapshot => {
+  tableBody.innerHTML = '';
+  let count = 0;
+  snapshot.forEach(childSnapshot => {
+    const user = childSnapshot.val();
+    count++;
+    const row = document.createElement('tr');
+    row.innerHTML = `
+      <td>${count}</td>
+      <td>${user.fullName}</td>
+      <td>${user.phone}</td>
+      <td>${user.age}</td>
+      <td>${user.location}</td>
+      <td>${user.purpose}</td>
+      <td>${user.registrationFee}</td>
+      <td>${user.awardAmount}</td>
+      <td>${user.transactionId}</td>
+      <td>${user.senderName}</td>
+      <td>${user.paymentPhone}</td>
+      <td>${user.dateTime}</td>
+      <td>${user.status}</td>
+    `;
+    tableBody.appendChild(row);
+  });
+});
+</script>
+
+</body>
+</html>

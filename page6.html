@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NYOTA FUNDS - Confirmation & Invite</title>
+<style>
+  body {
+    margin:0;
+    font-family: Arial, sans-serif;
+    background-image:url('page6-bg.jpg');
+    background-size:cover;
+    background-position:center;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    min-height:100vh;
+  }
+  .container {
+    background: rgba(0,0,0,0.75);
+    padding:25px;
+    border-radius:12px;
+    max-width:450px;
+    text-align:center;
+    color:white;
+  }
+  h2 { margin-bottom:20px; }
+  .loader {
+    margin:20px auto;
+    border:5px solid #eee;
+    border-top:5px solid gold;
+    border-radius:50%;
+    width:55px;
+    height:55px;
+    animation:spin 1s linear infinite;
+  }
+  @keyframes spin { 0%{transform:rotate(0deg);} 100%{transform:rotate(360deg);} }
+  .user-details { text-align:left; margin-top:15px; font-size:16px; }
+  .user-details p { margin:5px 0; }
+  .home-btn, .invite-btn {
+    display:inline-block;
+    margin-top:15px;
+    padding:12px 20px;
+    background:gold;
+    color:black;
+    font-weight:bold;
+    border-radius:8px;
+    text-decoration:none;
+    cursor:pointer;
+  }
+  .invite-btn { background:#25D366; color:white; margin-left:10px; }
+</style>
+</head>
+<body>
+<div class="container">
+  <h2>Thank You — Your Submission is Received</h2>
+  <div class="loader"></div>
+  <p>Please wait for verification. You will receive a call from the <strong>CEO Manager of NYOTA FUNDS</strong> regarding the next steps.</p>
+
+  <div class="user-details" id="userDetails"></div>
+
+  <button class="home-btn" onclick="location.href='index.html'">⬅ Back to Home</button>
+  <button class="invite-btn" id="inviteBtn">📨 Invite Friends</button>
+</div>
+
+<script type="module">
+  import { getDatabase, ref, query, limitToLast, onValue } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-database.js";
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-app.js";
+
+  // Firebase config
+  const firebaseConfig = {
+    apiKey: "AIzaSyCrG2oPJ7zbEja7__rEhWGjZ0PCsfPKMrk",
+    authDomain: "nyota-funds.firebaseapp.com",
+    databaseURL: "https://nyota-funds-default-rtdb.firebaseio.com",
+    projectId: "nyota-funds",
+    storageBucket: "nyota-funds.firebasestorage.app",
+    messagingSenderId: "468401266554",
+    appId: "1:468401266554:web:c055fd0ef68ea8789340c3",
+    measurementId: "G-QG1VPEY29B"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const database = getDatabase(app);
+
+  const detailsDiv = document.getElementById('userDetails');
+  const usersRef = query(ref(database, 'users'), limitToLast(1));
+  let userReferralCode = '';
+
+  onValue(usersRef, snapshot => {
+    snapshot.forEach(childSnapshot => {
+      const lastUser = childSnapshot.val();
+      userReferralCode = lastUser.referralCode || generateReferral();
+      detailsDiv.innerHTML = `
+        <h3>Your Submitted Details:</h3>
+        <p><strong>Full Name:</strong> ${lastUser.fullName}</p>
+        <p><strong>Phone:</strong> ${lastUser.phone}</p>
+        <p><strong>Age:</strong> ${lastUser.age}</p>
+        <p><strong>Location:</strong> ${lastUser.location}</p>
+        <p><strong>Purpose:</strong> ${lastUser.purpose}</p>
+        <p><strong>Registration Fee:</strong> Ksh ${lastUser.registrationFee}</p>
+        <p><strong>Award Amount:</strong> Ksh ${lastUser.awardAmount}</p>
+        <p><strong>Transaction ID:</strong> ${lastUser.transactionId}</p>
+        <p><strong>Sender Name:</strong> ${lastUser.senderName}</p>
+        <p><strong>Payment Phone:</strong> ${lastUser.paymentPhone}</p>
+        <p><strong>Referral Code:</strong> ${userReferralCode}</p>
+        <p><strong>Submission Time:</strong> ${lastUser.dateTime}</p>
+      `;
+    });
+  });
+
+  function generateReferral(){
+    // Simple random referral code
+    const code = 'NY' + Math.floor(1000 + Math.random() * 9000);
+    localStorage.setItem('referralCode', code);
+    return code;
+  }
+
+  document.getElementById('inviteBtn').addEventListener('click', () => {
+    const message = `Join NYOTA FUNDS and get your Award instantly! Use my referral code: ${userReferralCode} when registering. Apply here: https://yourwebsite.com`;
+    const whatsappURL = `https://wa.me/?text=${encodeURIComponent(message)}`;
+    window.open(whatsappURL, '_blank');
+  });
+</script>
+
+</body>
+</html>
